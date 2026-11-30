@@ -1,5 +1,5 @@
 from . import zobrist
-from .shogitypes import Piece, Point
+from .shogitypes import Piece, Point, Move
 
 BOARD_SIZE = 12
 
@@ -42,19 +42,39 @@ class Board:
 
     def move(
         self, from_point: Point, to_point: Point, promote: bool = False
-    ) -> Piece | None:
-        piece = self._grid.get(from_point)
+    ) -> list[Piece]:
+        move = Move(from_point, to_point, promote=promote)
+        return self.apply_move(move)
+
+    def apply_move(self, move: Move) -> list[Piece]:
+        piece = self._grid.get(move.from_point)
         if piece is None:
-            raise ValueError(f"no piece at {from_point}")
-        target = self._grid.get(to_point)
-        if target is not None and target.colour == piece.colour:
-            raise ValueError(f"{to_point} has a friendly unit")
-        if promote and not piece.can_promote:
+            raise ValueError(f"no piece at {move.from_point}")
+        target = self._grid.get(move.to_point)
+
+        via_target = self._grid.get(move.via) if move.via is not None else None
+
+        if move.promote and not piece.can_promote:
             raise ValueError(f"{piece} cannot promote")
 
-        self.remove(from_point)
-        captured = self.remove(to_point) if target is not None else None
-        self.place(to_point, piece.promote() if promote else piece)
+        if via_target is not None and move.via is not None:
+            if via_target.colour == piece.colour:
+                raise ValueError(f"{move.via} has a friendly unit")
+        if move.to_point == move.from_point:
+            if move.via is not None and via_target is not None:
+                return [self.remove(move.via)]
+            else:
+                return []
+        if target is not None and target.colour == piece.colour:
+            raise ValueError(f"{move.to_point} has a friendly unit")
+
+        self.remove(move.from_point)
+        captured = []
+        if move.via is not None and via_target is not None:
+            captured.append(self.remove(move.via))
+        if target is not None:
+            captured.append(self.remove(move.to_point))
+        self.place(move.to_point, piece.promote() if move.promote else piece)
         return captured
 
     def copy(self) -> "Board":
