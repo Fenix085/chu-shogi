@@ -2,16 +2,7 @@ import pytest
 
 from chu_shogi.shogiboard import Board
 from chu_shogi.utils import point_from_coords, piece_from_str, move_from_str
-from helpers import recomputed_hash
-
-
-def make_board(pieces: dict[str, str]) -> Board:
-    board = Board()
-    for coord, piece_str in pieces.items():
-        point = point_from_coords(coord)
-        piece = piece_from_str(piece_str)
-        board.place(point, piece)
-    return board
+from helpers import recomputed_hash, make_board
 
 
 def test_quiet_move():
