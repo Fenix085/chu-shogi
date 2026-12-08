@@ -1,4 +1,3 @@
-
 from chu_shogi.layout import starting_board
 from chu_shogi.shogitypes import Player
 from chu_shogi.utils import board_from_str, board_to_str

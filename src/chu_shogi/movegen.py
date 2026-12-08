@@ -92,7 +92,12 @@ ZONE_DEPTH = 4
 
 
 def in_zone(point: Point, colour: Player) -> bool:
-    return bool(point.row <= ZONE_DEPTH and colour is Player.black or point.row > BOARD_SIZE - ZONE_DEPTH and colour is Player.white)
+    return bool(
+        point.row <= ZONE_DEPTH
+        and colour is Player.black
+        or point.row > BOARD_SIZE - ZONE_DEPTH
+        and colour is Player.white
+    )
 
 
 def promotion_allowed(board: Board, piece: Piece, move: Move) -> bool:

@@ -57,7 +57,11 @@ class Board:
         if move.promote and not piece.can_promote:
             raise ValueError(f"{piece} cannot promote")
 
-        if via_target is not None and move.via is not None and via_target.colour == piece.colour:
+        if (
+            via_target is not None
+            and move.via is not None
+            and via_target.colour == piece.colour
+        ):
             raise ValueError(f"{move.via} has a friendly unit")
         if move.to_point == move.from_point:
             if move.via is not None and via_target is not None:
