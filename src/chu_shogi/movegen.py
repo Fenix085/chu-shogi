@@ -1,6 +1,8 @@
-from .shogitypes import Point, Move, Player
-from .shogiboard import Board
-from .pieces import Movement, rules_for, ALL_DIRECTIONS
+from dataclasses import replace
+
+from .pieces import ALL_DIRECTIONS, Movement, rules_for
+from .shogiboard import BOARD_SIZE, Board
+from .shogitypes import Move, Piece, PieceType, Player, Point
 
 LION_OFFSETS = tuple(
     (dr, dc) for dr in range(-2, 3) for dc in range(-2, 3) if (dr, dc) != (0, 0)
@@ -86,18 +88,62 @@ def piece_moves(board: Board, point: Point) -> list[Move]:
     return moves
 
 
+ZONE_DEPTH = 4
+
+
+def in_zone(point: Point, colour: Player) -> bool:
+    return bool(point.row <= ZONE_DEPTH and colour is Player.black or point.row > BOARD_SIZE - ZONE_DEPTH and colour is Player.white)
+
+
+def promotion_allowed(board: Board, piece: Piece, move: Move) -> bool:
+    if not piece.can_promote:
+        return False
+    target_piece = board.get(move.to_point)
+    via_piece = board.get(move.via) if move.via is not None else None
+    if target_piece is not None:
+        target = target_piece.colour
+    else:
+        target = piece.colour
+
+    if via_piece is not None:
+        via_target = via_piece.colour
+    else:
+        via_target = piece.colour
+
+    is_capture = target == piece.colour.other or via_target == piece.colour.other
+    entered = not in_zone(move.from_point, piece.colour) and in_zone(
+        move.to_point, piece.colour
+    )
+    touched_zone = (
+        in_zone(move.from_point, piece.colour)
+        or in_zone(move.to_point, piece.colour)
+        or (in_zone(move.via, piece.colour) if move.via is not None else False)
+    )
+    pawn_last_rank = piece.piece_type is PieceType.pawn and (
+        # pawns are not expected to reach their back ranks so I don't bother checking the colours
+        move.to_point.row == BOARD_SIZE or move.to_point.row == 1
+    )
+    return entered or (is_capture and touched_zone) or pawn_last_rank
+
+
+def with_promotions(board: Board, point: Point, moves: list[Move]) -> list[Move]:
+    p_moves = moves.copy()
+    piece = board.get(point)
+    if piece is None:
+        raise ValueError(f"Piece at {point} is None, something went terribly wrong")
+    for move in moves:
+        if promotion_allowed(board, piece, move):
+            p_moves.append(replace(move, promote=True))
+    return p_moves
+
+
 def _can_land(board: Board, target: Point, colour: Player) -> bool:
     """
     True if `target` is on the board and not occupied by a piece of `colour`.
     """
     if board.is_on_grid(target):
         t_cell = board.get(target)
-        if t_cell is None:
-            return True
-        elif t_cell.colour != colour:
-            return True
-        else:
-            return False
+        return bool(t_cell is None or t_cell.colour != colour)
     else:
         return False
 

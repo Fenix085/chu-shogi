@@ -1,6 +1,5 @@
-from .shogitypes import Piece, PieceType, Player, Point
 from .shogiboard import Board
-
+from .shogitypes import Piece, PieceType, Player, Point
 from .utils import print_board
 
 BOARD_SIZE = 12

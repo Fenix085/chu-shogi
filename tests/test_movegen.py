@@ -1,17 +1,11 @@
 import pytest
+from helpers import board_with, rotate_move
 
+from chu_shogi.layout import rotate
 from chu_shogi.movegen import piece_moves
 from chu_shogi.shogiboard import Board
-from chu_shogi.shogitypes import Point, Player, Piece, PieceType, Move
+from chu_shogi.shogitypes import Piece, PieceType, Player, Point
 from chu_shogi.utils import coords_from_point, move_to_str
-from chu_shogi.layout import rotate
-
-
-def board_with(*placements) -> Board:
-    board = Board()
-    for point, piece in placements:
-        board.place(point, piece)
-    return board
 
 
 def targets(board: Board, point: Point) -> set[str]:
@@ -25,16 +19,6 @@ def targets_lion(board: Board, point: Point) -> list[str]:
 
 def assert_no_duplicates(moves) -> None:
     assert len(moves) == len(set(moves))
-
-
-def rotate_move(m: Move) -> Move:
-    from_point, to_point, via = m.from_point, m.to_point, m.via
-    return Move(
-        rotate(from_point),
-        rotate(to_point),
-        (rotate(via) if via is not None else None),
-        m.promote,
-    )
 
 
 # ------ TESTS --------------------------------------------------------

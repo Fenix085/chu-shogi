@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from .shogiboard import Board
-from .shogitypes import Piece, Player, Move
-from .zobrist import BLACK_TO_MOVE
 from .layout import starting_board
-from .movegen import piece_moves
+from .movegen import piece_moves, with_promotions
+from .shogiboard import Board
+from .shogitypes import Move, Piece, Player
+from .zobrist import BLACK_TO_MOVE
 
 
 class GameState:
@@ -54,5 +54,6 @@ class GameState:
         moves = []
         for point, piece in self.board.pieces():
             if piece.colour == self.next_player:
-                moves.extend(piece_moves(self.board, point))
+                p_moves = piece_moves(self.board, point)
+                moves.extend(with_promotions(self.board, point, p_moves))
         return moves

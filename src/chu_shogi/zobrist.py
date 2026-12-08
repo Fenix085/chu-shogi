@@ -1,12 +1,12 @@
 import random
 
 from .shogitypes import (
-    Player,
-    Point,
-    Piece,
-    PieceType,
     PROMOTED_MOVEMENT,
     PROMOTED_ONLY,
+    Piece,
+    PieceType,
+    Player,
+    Point,
 )
 
 BOARD_SIZE = 12

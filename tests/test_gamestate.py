@@ -1,10 +1,10 @@
-import pytest
 import random
 
-from helpers import recomputed_hash, side_key, make_board
+import pytest
+from helpers import make_board, recomputed_hash, side_key
+
 from chu_shogi.gamestate import GameState
-from chu_shogi.shogitypes import Move, Point, Player, PieceType, Piece
-from chu_shogi.shogiboard import Board
+from chu_shogi.shogitypes import Player
 from chu_shogi.utils import move_from_str, move_to_str, piece_from_str
 
 

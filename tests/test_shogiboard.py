@@ -1,8 +1,7 @@
 import pytest
+from helpers import make_board, recomputed_hash
 
-from chu_shogi.shogiboard import Board
-from chu_shogi.utils import point_from_coords, piece_from_str, move_from_str
-from helpers import recomputed_hash, make_board
+from chu_shogi.utils import move_from_str, piece_from_str, point_from_coords
 
 
 def test_quiet_move():
