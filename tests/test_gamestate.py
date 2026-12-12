@@ -105,3 +105,121 @@ def test_captures():
     state = GameState(make_board({"6g": "P", "6f": "p"}), Player.black, None, None, ())
     state = state.apply_move(move_from_str("6g-6f"))
     assert state.last_captured == (piece_from_str("p"),)
+
+
+def test_repetitions():
+    state = GameState(
+        make_board({"1a": "ln", "12k": "LN"}), Player.black, None, None, ()
+    )
+
+    for _ in range(3):
+        state = state.apply_move(move_from_str("12k-12k"))
+        state = state.apply_move(move_from_str("1a-1a"))
+
+    assert state.repetitions == 4
+    assert state.ply == 6
+
+
+def test_repetitions_with_capture():
+    state = GameState(
+        make_board({"1a": "ln", "12k": "LN", "6g": "P", "6f": "p"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    for _ in range(2):
+        state = state.apply_move(move_from_str("12k-12k"))
+        state = state.apply_move(move_from_str("1a-1a"))
+
+    state = state.apply_move(move_from_str("6g-6f"))
+
+    assert state.repetitions == 1
+    assert state.ply == 5
+
+
+def test_counter_strike_not_legal():
+    state = GameState(
+        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "LN"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state_1 = state.apply_move(move_from_str("11i-11h"))
+
+    assert move_from_str("2d-2e") not in state_1.legal_moves()  # illegal with history
+    assert (
+        move_from_str("2d-2e")
+        in GameState(state_1.board, Player.white, None, None, ()).legal_moves()
+    )  # legal with no history
+
+
+def test_counter_strike_legal():
+    state = GameState(
+        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "LN", "1e": "+kr"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state_1 = state.apply_move(move_from_str("11i-11h"))
+
+    assert move_from_str("1e-2e") in state_1.legal_moves()
+    assert move_from_str("2d-2e") not in state_1.legal_moves()
+
+
+def test_counter_strike_no_lion_taken():
+    state = GameState(
+        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "P"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state_1 = state.apply_move(move_from_str("11i-11h"))
+
+    assert move_from_str("2d-2e") in state_1.legal_moves()
+
+
+def test_counter_strike_promoted_kirin():
+    state = GameState(
+        make_board({"10e": "KR", "9d": "ln", "9e": "g", "2e": "LN", "2d": "s"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state_1 = state.apply_move(move_from_str("10e-9d+"))
+
+    assert move_from_str("9e-9d") in state_1.legal_moves()
+    assert move_from_str("2d-2e") not in state_1.legal_moves()
+    assert (
+        move_from_str("2d-2e")
+        in GameState(
+            make_board({"10e": "KR", "9d": "ln", "9e": "g", "2e": "LN", "2d": "s"}),
+            Player.white,
+            None,
+            None,
+            (),
+        ).legal_moves()
+    )
+
+
+def test_counter_strike_falcon():
+    state = GameState(
+        make_board({"10e": "+DH", "10d": "ln", "2d": "s", "2e": "LN"}),
+        Player.white,
+        None,
+        None,
+        (),
+    )
+
+    state = state.apply_move(move_from_str("2d-2e"))
+
+    assert move_from_str("10e-10d-10c") not in state.legal_moves()

@@ -125,6 +125,9 @@ class Piece:
             self.piece_type == PieceType.drunk_elephant and self.promoted
         )
 
+    def is_lion(self) -> bool:
+        return movement_type(self) is PieceType.lion
+
 
 def movement_type(piece: Piece) -> PieceType:
     if not piece.promoted:
