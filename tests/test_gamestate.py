@@ -223,3 +223,38 @@ def test_counter_strike_falcon():
     state = state.apply_move(move_from_str("2d-2e"))
 
     assert move_from_str("10e-10d-10c") not in state.legal_moves()
+
+def test_lion_x_adjacent_protected_lion():
+    state = GameState(
+        make_board({"6g": "LN", "7g": "ln", "7f": "p"}), Player.black, None, None, ()
+    )
+
+    assert move_from_str("6g-7g") in state.legal_moves()
+
+def test_lion_x_notadjacent_lion():
+    state = GameState(
+        make_board({"6g": "LN", "8g": "ln"}), Player.black, None, None, ()
+    )
+
+    assert move_from_str("6g-8g") in state.legal_moves()
+
+def test_lion_x_notadjacent_protected_lion():
+    state = GameState(
+        make_board({"6g": "LN", "8g": "ln", "8f": "p"}), Player.black, None, None, ()
+    )
+
+    assert move_from_str("6g-8g") not in state.legal_moves()
+
+def test_lion_x_notadjacent_protected_lion_double():
+    state = GameState(
+        make_board({"6g": "LN", "8g": "ln", "7g": "s", "8f": "p"}), Player.black, None, None, ()
+    )
+
+    assert move_from_str("6g-7g-8g") in state.legal_moves()
+
+def test_lion_x_notadjacent_protected_lion_double_but_pawn():
+    state = GameState(
+        make_board({"6g": "LN", "8g": "ln", "7g": "p", "8f": "s"}), Player.black, None, None, ()
+    )
+
+    assert move_from_str("6g-7g-8g") not in state.legal_moves()
