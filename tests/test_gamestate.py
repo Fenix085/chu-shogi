@@ -141,7 +141,7 @@ def test_repetitions_with_capture():
 
 def test_counter_strike_not_legal():
     state = GameState(
-        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "LN"}),
+        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "LN", "2f": "P"}),
         Player.black,
         None,
         None,
@@ -159,7 +159,9 @@ def test_counter_strike_not_legal():
 
 def test_counter_strike_legal():
     state = GameState(
-        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "LN", "1e": "+kr"}),
+        make_board(
+            {"11i": "G", "11h": "ln", "2d": "s", "2e": "LN", "1e": "+kr", "2f": "P"}
+        ),
         Player.black,
         None,
         None,
@@ -174,7 +176,7 @@ def test_counter_strike_legal():
 
 def test_counter_strike_no_lion_taken():
     state = GameState(
-        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "P"}),
+        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "P", "2f": "P"}),
         Player.black,
         None,
         None,
@@ -188,7 +190,9 @@ def test_counter_strike_no_lion_taken():
 
 def test_counter_strike_promoted_kirin():
     state = GameState(
-        make_board({"10e": "KR", "9d": "ln", "9e": "g", "2e": "LN", "2d": "s"}),
+        make_board(
+            {"10e": "KR", "9d": "ln", "9e": "g", "2e": "LN", "2d": "s", "2f": "P"}
+        ),
         Player.black,
         None,
         None,
@@ -202,7 +206,9 @@ def test_counter_strike_promoted_kirin():
     assert (
         move_from_str("2d-2e")
         in GameState(
-            make_board({"10e": "KR", "9d": "ln", "9e": "g", "2e": "LN", "2d": "s"}),
+            make_board(
+                {"10e": "KR", "9d": "ln", "9e": "g", "2e": "LN", "2d": "s", "2f": "P"}
+            ),
             Player.white,
             None,
             None,
@@ -213,7 +219,7 @@ def test_counter_strike_promoted_kirin():
 
 def test_counter_strike_falcon():
     state = GameState(
-        make_board({"10e": "+DH", "10d": "ln", "2d": "s", "2e": "LN"}),
+        make_board({"10e": "+DH", "10d": "ln", "2d": "s", "2e": "LN", "9d": "g"}),
         Player.white,
         None,
         None,
@@ -271,3 +277,15 @@ def test_lion_x_notadjacent_protected_lion_double_but_pawn():
     )
 
     assert move_from_str("6g-7g-8g") not in state.legal_moves()
+
+
+def test_take_protected_lion_on_the_way():
+    state = GameState(
+        make_board({"8e": "LN", "8f": "p", "8g": "ln"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    assert move_from_str("8e-8f-8g") not in state.legal_moves()

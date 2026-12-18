@@ -3,10 +3,25 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .movegen import piece_moves
-from .shogitypes import Move, PieceType, Point, movement_type
+from .shogiboard import Board
+from .shogitypes import Move, Piece, PieceType, Player, Point, movement_type
 
 if TYPE_CHECKING:
     from .gamestate import GameState
+
+
+def is_protected(board: Board, square: Point, owner: Player) -> bool:
+    _board = board.copy()
+    if _board.get(square) is not None:
+        _board.remove(square)
+    _board.place(square, Piece(PieceType.pawn, owner.other))
+    for point, piece in _board.pieces():
+        if piece.colour == owner:
+            moves = piece_moves(_board, point)
+            for m in moves:
+                if m.to_point == square or m.via == square:
+                    return True
+    return False
 
 
 def counter_strike_ok(state: GameState, move: Move) -> bool:
@@ -22,7 +37,12 @@ def counter_strike_ok(state: GameState, move: Move) -> bool:
         return True
     for sq in state.capture_squares(move):
         p = state.board.get(sq)
-        if p is not None and p.is_lion() and sq != state.lion_taken_at:
+        if (
+            p is not None
+            and p.is_lion()
+            and sq != state.lion_taken_at
+            and is_protected(state.board, sq, p.colour)
+        ):
             return False
     return True
 
@@ -59,14 +79,10 @@ def lion_capture_ok(state: GameState, move: Move) -> bool:
 
     _board = state.board.copy()
     _board.apply_move(move)
-    for point, piece in _board.pieces():
-        if piece.colour != mover.colour:
-            moves = piece_moves(_board, point)
-            if any(
-                m.to_point == move.to_point or m.via == move.to_point for m in moves
-            ):
-                return False
-    return True
+    return not (
+        is_protected(_board, move.to_point, target.colour)
+        or is_protected(state.board, move.to_point, target.colour)
+    )
 
 
 def chebyshev(point_1: Point, point_2: Point) -> int:
