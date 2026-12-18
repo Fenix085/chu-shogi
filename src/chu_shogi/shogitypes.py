@@ -136,3 +136,34 @@ def movement_type(piece: Piece) -> PieceType:
         return PROMOTED_MOVEMENT[piece.piece_type]
     except KeyError:
         raise ValueError(f"{piece.piece_type} cannot be promoted") from None
+
+
+class EndReason(enum.Enum):
+    royals_captured = 1
+    no_legal_moves = 2
+    repetition = 3
+    ply_cap = 4
+
+
+@dataclass(frozen=True)
+class GameResult:
+    winner: Player | None
+    reason: EndReason
+
+    def __post_init__(self) -> None:
+        if (
+            self.reason in {EndReason.royals_captured, EndReason.no_legal_moves}
+            and self.winner is None
+        ):
+            raise ValueError(f"{self.reason.name} must have a winner")
+        if (
+            self.reason in {EndReason.repetition, EndReason.ply_cap}
+            and self.winner is not None
+        ):
+            raise ValueError(
+                f"{self.reason.name} can't have a winner: {self.winner.name}"
+            )
+
+    @property
+    def is_draw(self) -> bool:
+        return self.winner is None
