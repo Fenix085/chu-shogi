@@ -28,6 +28,8 @@ class GameState:
         self.ply = ply
         self.lion_taken_at = lion_taken_at
         self.ply_cap = ply_cap
+        
+        self._legal_moves: list[Move] | None = None
 
         if self.previous_state is None or self._irreversable():
             self.repetitions = 1
@@ -106,15 +108,17 @@ class GameState:
         )
 
     def legal_moves(self) -> list[Move]:
-        moves = []
-        for point, piece in self.board.pieces():
-            if piece.colour == self.next_player:
-                p_moves = piece_moves(self.board, point)
-                moves.extend(with_promotions(self.board, point, p_moves))
+        if self._legal_moves is None:
+            moves = []
+            for point, piece in self.board.pieces():
+                if piece.colour == self.next_player:
+                    p_moves = piece_moves(self.board, point)
+                    moves.extend(with_promotions(self.board, point, p_moves))
 
-        return [
-            m for m in moves if counter_strike_ok(self, m) and lion_capture_ok(self, m)
-        ]
+            self._legal_moves = [
+                m for m in moves if counter_strike_ok(self, m) and lion_capture_ok(self, m)
+            ]
+        return self._legal_moves.copy()
 
     def end(self) -> GameResult | None:
         if any(p.is_royal() for p in self.last_captured) and not any(
