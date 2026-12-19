@@ -4,7 +4,7 @@ import pytest
 from helpers import make_board, recomputed_hash, side_key
 
 from chu_shogi.gamestate import GameState
-from chu_shogi.shogitypes import Player
+from chu_shogi.shogitypes import EndReason, Player
 from chu_shogi.utils import move_from_str, move_to_str, piece_from_str
 
 
@@ -289,3 +289,34 @@ def test_take_protected_lion_on_the_way():
     )
 
     assert move_from_str("8e-8f-8g") not in state.legal_moves()
+
+
+def test_king_captured():
+    state = GameState(
+        make_board({"6f": "k", "6g": "P"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state = state.apply_move(move_from_str("6g-6f"))
+
+    end = state.end()
+    assert end is not None
+    assert end.reason == EndReason.royals_captured
+    assert end.winner is Player.black
+
+
+def test_king_captured_prince_survived():
+    state = GameState(
+        make_board({"6f": "k", "1a": "+de", "6g": "P"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state = state.apply_move(move_from_str("6g-6f"))
+
+    assert state.end() is None

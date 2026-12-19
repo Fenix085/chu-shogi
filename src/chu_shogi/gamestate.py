@@ -4,7 +4,7 @@ from .layout import starting_board
 from .movegen import piece_moves, with_promotions
 from .rules import counter_strike_ok, lion_capture_ok
 from .shogiboard import Board
-from .shogitypes import Move, Piece, Player, Point
+from .shogitypes import EndReason, GameResult, Move, Piece, Player, Point
 from .zobrist import BLACK_TO_MOVE
 
 
@@ -112,3 +112,20 @@ class GameState:
         return [
             m for m in moves if counter_strike_ok(self, m) and lion_capture_ok(self, m)
         ]
+
+    def end(self) -> GameResult | None:
+        if any(p.is_royal() for p in self.last_captured) and not any(
+            piece.colour == self.next_player and piece.is_royal()
+            for (_, piece) in self.board.pieces()
+        ):
+            return GameResult(self.next_player.other, reason=EndReason.royals_captured)
+
+        if self.repetitions >= 4:
+            return GameResult(None, reason=EndReason.repetition)
+
+        # TODO: add max ply cap
+
+        if len(self.legal_moves()) == 0:
+            return GameResult(self.next_player.other, reason=EndReason.no_legal_moves)
+
+        return None
