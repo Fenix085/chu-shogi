@@ -28,7 +28,7 @@ class GameState:
         self.ply = ply
         self.lion_taken_at = lion_taken_at
         self.ply_cap = ply_cap
-        
+
         self._legal_moves: list[Move] | None = None
 
         if self.previous_state is None or self._irreversable():
@@ -116,7 +116,9 @@ class GameState:
                     moves.extend(with_promotions(self.board, point, p_moves))
 
             self._legal_moves = [
-                m for m in moves if counter_strike_ok(self, m) and lion_capture_ok(self, m)
+                m
+                for m in moves
+                if counter_strike_ok(self, m) and lion_capture_ok(self, m)
             ]
         return self._legal_moves.copy()
 
