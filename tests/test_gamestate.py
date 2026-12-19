@@ -119,6 +119,12 @@ def test_repetitions():
     assert state.repetitions == 4
     assert state.ply == 6
 
+    end = state.end()
+    
+    assert end is not None
+    assert end.reason is EndReason.repetition
+    assert end.is_draw
+
 
 def test_repetitions_with_capture():
     state = GameState(
@@ -156,6 +162,19 @@ def test_counter_strike_not_legal():
         in GameState(state_1.board, Player.white, None, None, ()).legal_moves()
     )  # legal with no history
 
+
+def test_counter_strike_legal_no_prot():
+    state = GameState(
+        make_board({"11i": "G", "11h": "ln", "2d": "s", "2e": "LN"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state_1 = state.apply_move(move_from_str("11i-11h"))
+
+    assert move_from_str("2d-2e") in state_1.legal_moves()
 
 def test_counter_strike_legal():
     state = GameState(
@@ -320,3 +339,36 @@ def test_king_captured_prince_survived():
     state = state.apply_move(move_from_str("6g-6f"))
 
     assert state.end() is None
+
+
+def test_lion_x_king_prince():
+    state = GameState(
+        make_board({"6f": "k", "7f": "+de", "6g": "LN"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    state = state.apply_move(move_from_str("6g-6f-7f"))
+
+    end = state.end()
+    assert end is not None
+    assert end.reason == EndReason.royals_captured
+    assert end.winner is Player.black
+
+def test_no_legal_moves():
+    state = GameState(
+        make_board({"1a": "P", "6g": "p"}),
+        Player.black,
+        None,
+        None,
+        (),
+    )
+
+    
+    end = state.end()
+    assert end is not None
+    assert end.reason == EndReason.no_legal_moves
+    assert end.winner is Player.white
+
