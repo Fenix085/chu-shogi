@@ -18,6 +18,7 @@ class GameState:
         last_captured: tuple[Piece, ...],
         ply: int = 0,
         lion_taken_at: Point | None = None,
+        ply_cap: int = 1000,
     ) -> None:
         self.board = board
         self.next_player = next_player
@@ -26,6 +27,7 @@ class GameState:
         self.last_captured = last_captured
         self.ply = ply
         self.lion_taken_at = lion_taken_at
+        self.ply_cap = ply_cap
 
         if self.previous_state is None or self._irreversable():
             self.repetitions = 1
@@ -100,6 +102,7 @@ class GameState:
             last_captured=tuple(captured),
             ply=ply,
             lion_taken_at=lion_taken_at,
+            ply_cap=self.ply_cap,
         )
 
     def legal_moves(self) -> list[Move]:
@@ -123,7 +126,8 @@ class GameState:
         if self.repetitions >= 4:
             return GameResult(None, reason=EndReason.repetition)
 
-        # TODO: add max ply cap
+        if self.ply >= self.ply_cap:
+            return GameResult(None, reason=EndReason.ply_cap)
 
         if len(self.legal_moves()) == 0:
             return GameResult(self.next_player.other, reason=EndReason.no_legal_moves)
