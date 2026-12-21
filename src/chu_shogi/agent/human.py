@@ -49,7 +49,7 @@ class HumanAgent(Agent):
                     if m.from_point == point
                 ]
                 if len(moves) > 0:
-                    self.output_fn("\n".join(moves))
+                    self.output_fn(", ".join(moves))
                 else:
                     self.output_fn(f">No legal moves from {coords_from_point(point)}")
 
@@ -70,7 +70,7 @@ class HumanAgent(Agent):
                     ]
                     if len(moves) > 0:
                         self.output_fn(">No such move\n>Choose one of these:")
-                        self.output_fn("\n".join(moves))
+                        self.output_fn(", ".join(moves))
                     else:
                         self.output_fn(
                             f">No legal moves from {coords_from_point(move.from_point)}"
