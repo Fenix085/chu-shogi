@@ -1,6 +1,8 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+import random
 
-from .agent import Agent
+from .agent import Agent, RandomBot
 from .gamestate import GameState
 from .shogitypes import GameResult, Move, Player
 
@@ -33,3 +35,29 @@ def play_game(
 
         end = state.end()
     return (end, moves)
+
+@dataclass(frozen=True)
+class GameRecord():
+    seed: int
+    result: GameResult | None = None
+    moves: list[Move] | None = None
+    error: str | None = None
+
+
+def play_many(n: int, seed: int, ply_cap: int) -> Iterator[GameRecord]:
+    for i in range(n):
+        game_seed = seed + i
+
+        rng = random.Random(game_seed)
+        bot_2 = RandomBot(rng)
+        bot_1 = RandomBot(rng)
+
+        state = GameState.new_game(ply_cap=ply_cap)
+
+        try:
+            result, moves = play_game(bot_1, bot_2, state)
+        except Exception as e:
+            yield GameRecord(seed=game_seed, error=repr(e))
+            continue
+
+        yield GameRecord(seed=game_seed, result=result, moves=moves)

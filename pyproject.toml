@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-chu-shogi = "chu_shogi:main"
+chu-shogi = "chu_shogi.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]

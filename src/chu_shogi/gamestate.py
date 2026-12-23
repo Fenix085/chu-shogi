@@ -56,9 +56,9 @@ class GameState:
         )
 
     @classmethod
-    def new_game(cls) -> GameState:
+    def new_game(cls, ply_cap: int = 1000) -> GameState:
         board = starting_board()
-        return cls(board, Player.black, None, None, ())
+        return cls(board, Player.black, None, None, (), ply_cap=ply_cap)
 
     def capture_squares(self, move: Move) -> list[Point]:
         p = self.board.get(move.from_point)
