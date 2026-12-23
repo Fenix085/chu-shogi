@@ -1,6 +1,6 @@
+import random
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-import random
 
 from .agent import Agent, RandomBot
 from .gamestate import GameState
@@ -36,8 +36,9 @@ def play_game(
         end = state.end()
     return (end, moves)
 
+
 @dataclass(frozen=True)
-class GameRecord():
+class GameRecord:
     seed: int
     result: GameResult | None = None
     moves: list[Move] | None = None
@@ -56,7 +57,7 @@ def play_many(n: int, seed: int, ply_cap: int) -> Iterator[GameRecord]:
 
         try:
             result, moves = play_game(bot_1, bot_2, state)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — record any crash
             yield GameRecord(seed=game_seed, error=repr(e))
             continue
 

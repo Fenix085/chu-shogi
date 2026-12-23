@@ -1,16 +1,16 @@
 import argparse
-from collections import Counter
 import os
 import random
 import statistics
 import sys
 import time
+from collections import Counter
 
-from .play_bots import play_game, play_many
 from .agent import HumanAgent, RandomBot
-from .shogitypes import Player, Move
 from .gamestate import GameState
-from .utils import print_board, move_to_str
+from .play_bots import play_game, play_many
+from .shogitypes import Move, Player
+from .utils import move_to_str, print_board
 
 
 def run_play(args: argparse.Namespace) -> None:
@@ -55,6 +55,7 @@ def run_play(args: argparse.Namespace) -> None:
         print(f"Reason: {result.reason.name}")
     print(f"Moves played: {len(moves)}")
 
+
 def run_selfplay(args: argparse.Namespace) -> None:
     start = time.perf_counter()
 
@@ -75,7 +76,9 @@ def run_selfplay(args: argparse.Namespace) -> None:
                 plies = len(record.moves)
                 lengths.append(plies)
                 moves = " ".join(move_to_str(m) for m in record.moves)
-                log.write(f"{record.seed}; winner: {winner}; reason: {res.reason.name}; {plies} moves; {moves}\n")
+                log.write(
+                    f"{record.seed}; winner: {winner}; reason: {res.reason.name}; {plies} moves; {moves}\n"
+                )
             if i % 100 == 0:
                 print(f"{i}/{args.n}")
     print(f"finished games: {len(lengths)}")
@@ -86,7 +89,7 @@ def run_selfplay(args: argparse.Namespace) -> None:
 
     s_count = 0
     ply_caps = 0
-    for ((reason, winner), count) in outcomes.most_common():
+    for (reason, winner), count in outcomes.most_common():
         if reason == "ply_cap":
             ply_caps = count
         print(f"{reason:<16}{winner:<7}{count}")
@@ -104,13 +107,8 @@ def run_selfplay(args: argparse.Namespace) -> None:
 
     elapsed = time.perf_counter() - start
     print(f"Time passed: {elapsed:.1f}")
-    print(f"Per game: {(elapsed/args.n):.3f}")
+    print(f"Per game: {(elapsed / args.n):.3f}")
 
-    
-        
-
-            
-                
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="chu-shogi")
@@ -136,7 +134,9 @@ def main(argv: list[str] | None = None) -> None:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     selfplay.add_argument("-n", help="Amount of games", type=int, default=1000)
-    selfplay.add_argument("--seed", help="Base seed; game i uses seed + i", type=int, default=42)
+    selfplay.add_argument(
+        "--seed", help="Base seed; game i uses seed + i", type=int, default=42
+    )
     selfplay.add_argument("--ply-cap", help="Specify ply cap", type=int, default=1000)
     selfplay.add_argument(
         "--log", help="Write one line per game to this file", metavar="PATH"
